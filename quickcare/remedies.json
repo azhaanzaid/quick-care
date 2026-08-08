@@ -1,0 +1,52 @@
+  
+ [
+  {
+    "id": 1,
+    "symptom": "Headache",
+    "remedy": "Rest in a dark, quiet room, stay well-hydrated, apply a cold or warm compress to forehead, and practice gentle neck stretches.",
+    "severity": "mild"
+  },
+  {
+    "id": 2,
+    "symptom": "Mild Fever",
+    "remedy": "Rest adequately, drink plenty of fluids (water, electrolyte solutions, herbal tea), wear lightweight clothing, and monitor temperature.",
+    "severity": "mild"
+  
+ },
+  {
+    "id": 3,
+    "symptom": "Chest Pain",
+    "remedy": "Seek immediate emergency medical attention! Sit upright, stay calm, loosen tight clothing, and call emergency services right away.",
+    "severity": "urgent"
+  },
+  {
+    "id": 4,
+    "symptom": "Sore Throat",
+    "remedy": "Gargle with warm salt water, sip warm chamomile tea with honey, use throat lozenges, and avoid dry air.",
+    "severity": "mild"
+  },
+  {
+    "id": 5,
+    "symptom": "Nausea",
+    "remedy": "Sip ginger or peppermint tea, eat small bland meals (like crackers or rice), stay in a well-ventilated space, and avoid lying flat.",
+    "severity": "moderate"
+  },
+  {
+    "id": 6,
+    "symptom": "Shortness of Breath",
+    "remedy": "Sit upright leaning forward slightly, practice slow pursed-lip breathing. If severe or sudden, seek emergency medical care immediately.",
+    "severity": "urgent"
+  },
+  {
+    "id": 7,
+    "symptom": "Indigestion",
+    "remedy": "Drink warm chamomile tea, sip water slowly, avoid lying down immediately after eating, and eat smaller, slower meals.",
+    "severity": "mild"
+  },
+  {
+    "id": 8,
+    "symptom": "Sprained Ankle",
+    "remedy": "Follow the RICE method: Rest the foot, Ice for 15-20 min every few hours, Compress with elastic bandage, and Elevate above heart level.",
+    "severity": "moderate"
+  }
+]

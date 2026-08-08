@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickCare — Symptom to Remedy Lookup Tool</title>
+  <meta name="description" content="QuickCare is a responsive web application to look up home remedy suggestions for common symptoms, manage symptom entries, and filter by severity.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Application Header -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-icon" aria-hidden="true">🩺</div>
+        <div>
+          <h1 class="brand-title">QuickCare</h1>
+          <p class="brand-subtitle">Symptom to Home Remedy Lookup & Management</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="exportJsonBtn" class="btn-icon" title="Export Data as remedies.json" aria-label="Export JSON">
+          📥
+        </button>
+        <button id="resetSeedBtn" class="btn-icon" title="Reset to Default Data" aria-label="Reset Data">
+          🔄
+        </button>
+        <button id="themeToggleBtn" class="btn-icon" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Health Statistics Overview -->
+    <section class="stats-grid" aria-label="Symptom Statistics Summary">
+      <div class="stat-card">
+        <div class="stat-icon total">📋</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total Symptoms</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon mild">🟢</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statMild">0</div>
+          <div class="stat-label">Mild Severity</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon moderate">🟡</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statModerate">0</div>
+          <div class="stat-label">Moderate Severity</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon urgent">🔴</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statUrgent">0</div>
+          <div class="stat-label">Urgent Care</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls & Toolbar -->
+    <section class="controls-toolbar" aria-label="Search and Filter Controls">
+      <div class="search-and-btn">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search symptom (e.g., Headache, Fever, Pain)..." aria-label="Search Symptoms">
+          <button id="searchClearBtn" class="search-clear-btn" aria-label="Clear Search">✕</button>
+        </div>
+        <button id="openAddModalBtn" class="btn-primary">
+          <span>➕</span> Add New Symptom
+        </button>
+      </div>
+
+      <div class="filter-sort-row">
+        <!-- Severity Filters -->
+        <div class="filter-pills" role="tablist" aria-label="Severity Filters">
+          <button class="pill active" data-filter="all" role="tab" aria-selected="true">All (<span id="countAll">0</span>)</button>
+          <button class="pill" data-filter="mild" role="tab" aria-selected="false">Mild (<span id="countMild">0</span>)</button>
+          <button class="pill" data-filter="moderate" role="tab" aria-selected="false">Moderate (<span id="countModerate">0</span>)</button>
+          <button class="pill" data-filter="urgent" role="tab" aria-selected="false">Urgent (<span id="countUrgent">0</span>)</button>
+        </div>
+
+        <!-- Sort and View Controls -->
+        <div class="sort-and-view">
+          <label for="sortSelect" class="sr-only" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">Sort By</label>
+          <select id="sortSelect" class="sort-select" aria-label="Sort Symptoms">
+            <option value="name-asc">Symptom: A to Z</option>
+            <option value="name-desc">Symptom: Z to A</option>
+            <option value="severity-desc">Severity: High to Low</option>
+            <option value="severity-asc">Severity: Low to High</option>
+          </select>
+
+          <div class="view-toggle-btns" role="radiogroup" aria-label="Layout View Toggle">
+            <button id="viewGridBtn" class="view-btn active" title="Grid View" aria-label="Grid View">🎴</button>
+            <button id="viewTableBtn" class="view-btn" title="Table View" aria-label="Table View">📑</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main id="remediesDisplayArea">
+      <!-- Dynamic Grid/Table Container injected via JS -->
+      <div id="remediesContainer" class="remedies-grid"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-icon">🩺</div>
+        <h3 class="empty-title">No Symptoms Found</h3>
+        <p class="empty-desc">We couldn't find any symptoms matching your current search or filter criteria.</p>
+        <button id="clearFiltersBtn" class="btn-secondary">Clear Filters & Search</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Entry Modal -->
+  <div id="entryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Add Symptom Entry</h2>
+        <button id="closeModalBtn" class="modal-close" aria-label="Close Modal">✕</button>
+      </div>
+      <form id="entryForm" novalidate>
+        <input type="hidden" id="entryId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="symptomInput" class="form-label">Symptom Name <span style="color: var(--urgent-indicator);">*</span></label>
+            <input type="text" id="symptomInput" class="form-input" placeholder="e.g. Migraine, Muscle Cramp" required>
+            <div id="symptomError" class="error-msg">Symptom name is required.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="severitySelect" class="form-label">Severity Level <span style="color: var(--urgent-indicator);">*</span></label>
+            <select id="severitySelect" class="form-select" required>
+              <option value="mild">Mild (Emerald / Low Risk)</option>
+              <option value="moderate">Moderate (Amber / Attention Needed)</option>
+              <option value="urgent">Urgent (Crimson / Seek Immediate Care)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="remedyInput" class="form-label">Home Remedy Suggestion <span style="color: var(--urgent-indicator);">*</span></label>
+            <textarea id="remedyInput" class="form-textarea" rows="4" placeholder="Describe safe home care suggestions or action steps..." required></textarea>
+            <div id="remedyError" class="error-msg">Remedy explanation is required.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
+          <button type="submit" id="saveEntryBtn" class="btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-container" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle" class="modal-title">Confirm Deletion</h2>
+        <button id="closeDeleteModalBtn" class="modal-close" aria-label="Close Modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Are you sure you want to remove <strong id="deleteSymptomName" style="color: var(--text-primary);"></strong> from your lookup list?</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">This action can be undone by resetting seed data if needed.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelDeleteBtn" class="btn-secondary">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn-primary" style="background: var(--urgent-indicator);">Delete Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
